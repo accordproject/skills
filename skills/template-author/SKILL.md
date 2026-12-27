@@ -57,7 +57,7 @@ my-template/
 
 - **Extend `TemplateLogic`:** Subclass the runtime-injected `TemplateLogic<TModel>` (or `TemplateLogic<TModel, TState>` for stateful templates) and export it as `export default`.
 - **Use `import type` only for generated types:** Import interfaces from `./generated/<namespace>` with `import type { ... } from './generated/<namespace>'`. Runtime enum or value imports from `./generated/...` fail during sandboxed `new Function` execution.
-- **Use ISO-8601 strings for `DateTime`:** Represent `DateTime` values (including timestamps) with `new Date().toISOString()`, matching the `string` type produced by Concerto TypeScript codegen.
+- **Use ISO-8601 strings for `DateTime`:** Represent `DateTime` values (including timestamps) with `new Date().toISOString()`, matching the `string` type produced by Concerto TypeScript codegen. Convert both sides with `new Date(value)` before you compare dates: a `DateTime` string compared with a `Date` is always `false`.
 
 ## Reference
 
