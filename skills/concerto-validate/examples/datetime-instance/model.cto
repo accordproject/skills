@@ -1,0 +1,8 @@
+namespace org.example.notice@1.0.0
+
+@template
+concept DeliveryNotice {
+  o String recipient
+  o String note optional
+  o DateTime issuedAt
+}

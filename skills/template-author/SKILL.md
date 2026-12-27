@@ -59,6 +59,11 @@ my-template/
 - **Use `import type` only for generated types:** Import interfaces from `./generated/<namespace>` with `import type { ... } from './generated/<namespace>'`. Runtime enum or value imports from `./generated/...` fail during sandboxed `new Function` execution.
 - **Use ISO-8601 strings for `DateTime`:** Represent `DateTime` values (including timestamps) with `new Date().toISOString()`, matching the `string` type produced by Concerto TypeScript codegen.
 
+## Examples
+
+- [optional-and-clauses](examples/optional-and-clauses/grammar.tem.md) ([model](examples/optional-and-clauses/model.cto), [sample](examples/optional-and-clauses/sample.json)) — guarded `{{#optional}}…{{else}}…{{/optional}}`, `{{#clause}}`, `{{#olist}}`/`{{#ulist}}` without `this`, and single-line `{{% ... %}}`
+- [counter-logic](examples/counter-logic/logic.ts) ([model](examples/counter-logic/model.cto), [grammar](examples/counter-logic/grammar.tem.md), [sample](examples/counter-logic/sample.json), [request](examples/counter-logic/request.json)) — `TemplateLogic`, type-only `import type` from `./generated/<namespace>`, and ISO-8601 `DateTime` handling
+
 ## Reference
 
 - [TemplateMark](https://docs.accordproject.org/docs/markup-templatemark.html)

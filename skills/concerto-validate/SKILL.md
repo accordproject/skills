@@ -34,6 +34,10 @@ Validate JSON data against [Concerto](https://github.com/accordproject/concerto)
 - `Expected Type X but found Y` — type mismatch, often missing `optional` in the model or wrong scalar
 - `DateTime` validation/serialization mismatch — `DateTime` fields are validated and serialized as ISO-8601 `string` values in JSON instances (e.g., `"2026-01-01T00:00:00.000Z"`)
 
+## Examples
+
+- [datetime-instance model](examples/datetime-instance/model.cto) and [conforming JSON sample](examples/datetime-instance/sample.json) — ISO-8601 `DateTime` string and omitted `optional` property
+
 ## Reference
 
 - [Concerto CLI](https://github.com/accordproject/concerto/tree/main/packages/concerto-cli)
