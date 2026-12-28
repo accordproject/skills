@@ -217,7 +217,7 @@ class HelloWorldLogic extends TemplateLogic<ITemplateModel> {
         return {
             result: {
                 output: `Hello ${data.name} ${request.input}`,
-                $timestamp: new Date(),
+                $timestamp: new Date().toISOString(),
                 $class: 'io.clause.helloworld@0.1.0.MyResponse'
             }
         };
@@ -238,14 +238,16 @@ export default HelloWorldLogic;
 | Ergo pattern | TypeScript equivalent |
 |-------------|----------------------|
 | `contract.fieldName` | `data.fieldName` |
-| `return ResponseType{ ... }` | `return { result: { ..., $timestamp: new Date(), $class: '...' }, state, events }` |
+| `return ResponseType{ ... }` | `return { result: { ..., $timestamp: new Date().toISOString(), $class: '...' }, state, events }` |
 | `enforce condition else throw Error{...}` | `if (!condition) throw new Error('...')` |
-| `isBefore(date1, date2)` | `date1 < date2` |
-| `now()` | `new Date()` |
+| `isBefore(date1, date2)` | `new Date(date1) < new Date(date2)` |
+| `now()` | `new Date()` to compare or calculate, `new Date().toISOString()` for a `DateTime` field |
 | `diffDurationAs(d, unit)` | Manual ms arithmetic helper |
 | `emit PaymentObligation{...}` | Declare `event` in model; return in `events: [event]` |
 | String concatenation `++` | Template literals or `+` |
 | `min([a, b])` | `Math.min(a, b)` |
+
+`DateTime` fields reach the logic as ISO 8601 `string` values, so convert them with `new Date(...)` before you compare or calculate. `request.dueDate < new Date()` is always `false`. That's a type error, but the engine runs the logic anyway, so type-check the logic too (`tsc --noEmit`). Two strings compared with `<` pass the type check, but can come out in the wrong order when their UTC offsets differ.
 
 Types from `org.accordproject.time` (e.g. `TemporalUnit`) may not be available at runtime — redeclare as inline enums/interfaces in `logic.ts` rather than importing from `./generated/`.
 
