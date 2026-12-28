@@ -1,0 +1,5 @@
+{
+  "$class": "org.example.notice@1.0.0.DeliveryNotice",
+  "recipient": "Alice",
+  "issuedAt": "2026-12-20T12:00:00.000Z"
+}

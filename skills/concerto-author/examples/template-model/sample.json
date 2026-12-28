@@ -1,0 +1,5 @@
+{
+  "$class": "org.example.agreement@1.0.0.AgreementModel",
+  "partyName": "Acme Corp",
+  "effectiveDate": "2026-12-20T12:00:00.000Z"
+}

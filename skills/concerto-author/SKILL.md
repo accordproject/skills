@@ -34,6 +34,10 @@ Help users author and edit [Concerto](https://github.com/accordproject/concerto)
 4. **Use versioned namespace imports** (`import org.example@1.2.3.{TypeA, TypeB}`) when the source namespace is versioned.
 5. **Validate after edits** with the Concerto CLI: `npx @accordproject/concerto-cli parse --ctoFiles <files>`.
 
+## Examples
+
+- [template-model](examples/template-model/model.cto) and [sample instance](examples/template-model/sample.json) — `@template`, lowercase `optional`, and `DateTime` ISO-8601 `string`
+
 ## Reference
 
 - [Concerto language docs](https://concerto.accordproject.org)
