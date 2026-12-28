@@ -182,13 +182,13 @@ curl -o model/@models.accordproject.org.time@0.3.0.cto \
 ### Step 3 — Generate TypeScript types from the model (Categories A & C)
 
 ```bash
-npx @accordproject/concerto compile \
+npx @accordproject/concerto-cli compile \
   --model model/model.cto \
   --target typescript \
   --output logic/generated
 ```
 
-Install globally to use Cocnerto CLI directly: `npm install -g @accordproject/concerto-cli`
+Install globally to use the Concerto CLI directly: `npm install -g @accordproject/concerto-cli`
 
 Re-run whenever `model/model.cto` changes.
 
@@ -316,7 +316,7 @@ const processor = new TemplateArchiveProcessor(template);
 const data = { "$class": "io.clause.helloworld@0.1.0.TemplateModel", "name": "World",
                "clauseId": "test-id", "$identifier": "test-id" };
 const draft = await processor.draft(data, 'markdown', {});
-const response = await processor.trigger(data, { input: "everyone" });
+const response = await processor.trigger(data, { "$class": "io.clause.helloworld@0.1.0.MyRequest", "input": "everyone" });
 ```
 
 ### Per-template checklist
@@ -406,7 +406,7 @@ While migrating, also flip these conventions — they make subsequent builds an 
 
 - [Cicero](https://github.com/accordproject/cicero)
 - [template-engine](https://github.com/accordproject/template-engine)
-- [cicero-template-library MIGRATION.md](https://github.com/accordproject/cicero-template-library/blob/main/MIGRATION.md) — 0.22 → 0.25 reference
+- [cicero-template-library MIGRATION.md](https://github.com/accordproject/cicero-template-library/blob/ce3cfa90/MIGRATION.md) — 0.22 → 0.25 reference
 - [cicero-template-library PR #484](https://github.com/accordproject/cicero-template-library/pull/484) — reference migration
 
 ## Related skills

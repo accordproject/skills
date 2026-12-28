@@ -61,7 +61,7 @@ my-template/
 
 ## Reference
 
-- [TemplateMark](https://docs.accordproject.org/docs/markup-templatemark.html)
+- [TemplateMark](https://docs.accordproject.org/docs/markup-templatemark)
 - [template-engine](https://github.com/accordproject/template-engine)
 - [template-archive](https://github.com/accordproject/template-archive)
 - [cicero-template-library](https://github.com/accordproject/cicero-template-library)

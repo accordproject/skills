@@ -24,19 +24,21 @@ Validate JSON data against [Concerto](https://github.com/accordproject/concerto)
    ```
    npx @accordproject/concerto-cli validate --model <model.cto> --input <data.json>
    ```
+   Read the output (`Input is valid` or `Input is invalid`): CLI 4.2 exits with code 0 in both cases.
 3. **Interpret errors** by mapping the error path back to the property in the model.
-4. **For sample generation:** use `concerto-cli generate` or hand-craft a minimal instance covering required properties. Represent `DateTime` fields as ISO-8601 `string` values in JSON instances.
+4. **For sample generation:** use `npx @accordproject/concerto-cli generate empty --model <model.cto> --concept <namespace>@<version>.<Type>` (`sample` instead of `empty` fills in random values), or hand-craft a minimal instance covering required properties. Represent `DateTime` fields as ISO-8601 `string` values in JSON instances.
 
 ## Common error patterns
 
-- `Instance ... missing required property X` — required property absent
-- `Model violation ... has no super type` — wrong/unknown `$class`
-- `Expected Type X but found Y` — type mismatch, often missing `optional` in the model or wrong scalar
-- `DateTime` validation/serialization mismatch — `DateTime` fields are validated and serialized as ISO-8601 `string` values in JSON instances (e.g., `"2026-01-01T00:00:00.000Z"`)
+- `The instance "..." is missing the required field "X"` — required property absent. The instance named can be a nested one that was checked earlier, so look for `X` in the whole object
+- `Type "X" is not defined in namespace "..."` or `Namespace is not defined for type "..."` — wrong type name, namespace or version in `$class`
+- `Unexpected properties for type ...: X` — property that isn't in the model
+- ``Expected value at path `$.X` to be of type `Y` `` — type mismatch
+- ``... to be of type `DateTime` with format ...`` — `DateTime` fields are validated and serialized as ISO-8601 `string` values in JSON instances (e.g., `"2026-01-01T00:00:00.000Z"`)
 
 ## Reference
 
-- [Concerto CLI](https://github.com/accordproject/concerto/tree/main/packages/concerto-cli)
+- [Concerto CLI](https://github.com/accordproject/concerto-cli)
 - Tracking issue: [accordproject/concerto#1223](https://github.com/accordproject/concerto/issues/1223)
 
 ## Out of scope
