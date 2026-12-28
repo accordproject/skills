@@ -15,11 +15,13 @@ const FIXED_NOW = '2026-12-20T12:00:00.000Z';
 
 describe('Accord Project Skills Conformance Suite', () => {
   const examples = loadSkillExamples();
+  const skillsWithExamples = [...new Set(examples.map((e) => e.skill))];
 
   describe('Skill examples (skills/*/examples/*)', () => {
     it('discovers examples for concerto-author, concerto-validate, and template-author', () => {
-      const skillsWithExamples = new Set(examples.map((e) => e.skill));
-      expect(skillsWithExamples).toEqual(new Set(['concerto-author', 'concerto-validate', 'template-author']));
+      expect(skillsWithExamples).toEqual(
+        expect.arrayContaining(['concerto-author', 'concerto-validate', 'template-author']),
+      );
     });
 
     it.each(examples)('validates $id deterministically offline', async (example) => {
@@ -58,7 +60,7 @@ describe('Accord Project Skills Conformance Suite', () => {
     });
 
     it('links every example from its SKILL.md without broken paths', () => {
-      for (const skill of ['concerto-author', 'concerto-validate', 'template-author']) {
+      for (const skill of skillsWithExamples) {
         const skillMd = fs.readFileSync(path.join(SKILLS_DIR, skill, 'SKILL.md'), 'utf8');
         const linkedPaths = [...skillMd.matchAll(/\]\((examples\/[^)]+)\)/g)].map((m) => m[1]);
         expect(linkedPaths.length).toBeGreaterThan(0);
@@ -75,15 +77,21 @@ describe('Accord Project Skills Conformance Suite', () => {
 
   describe('SKILL.md drift lint', () => {
     const readSkill = (name: string) => fs.readFileSync(path.join(SKILLS_DIR, name, 'SKILL.md'), 'utf8');
+    const allSkills = fs
+      .readdirSync(SKILLS_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(SKILLS_DIR, entry.name, 'SKILL.md')))
+      .map((entry) => entry.name)
+      .sort();
+    const nonMigrationSkills = allSkills.filter((name) => name !== 'template-migrate');
 
-    it('concerto-author and concerto-validate use lowercase optional (no capitalized Optional)', () => {
-      for (const skill of ['concerto-author', 'concerto-validate']) {
-        expect(readSkill(skill)).not.toMatch(/\bOptional\b/);
+    it('uses lowercase optional (no capitalized Optional keyword) across non-migration skills', () => {
+      for (const skill of nonMigrationSkills) {
+        const pattern = skill === 'template-author' ? /`Optional`/ : /\bOptional\b/;
+        expect(readSkill(skill), `${skill}/SKILL.md contains capitalized Optional`).not.toMatch(pattern);
       }
     });
 
-    it('template-author contains no legacy 0.22 or outdated optional/logic patterns', () => {
-      const content = readSkill('template-author');
+    it('contains no legacy 0.22 or outdated optional/logic patterns across non-migration skills', () => {
       const bannedPatterns: Array<[string, RegExp]> = [
         ['legacy text/sample.md layout', /text\/sample\.md/i],
         ['legacy Cucumber *.feature tests', /\*\.feature|\bCucumber\b/i],
@@ -91,9 +99,16 @@ describe('Accord Project Skills Conformance Suite', () => {
         ['DateTime without .toISOString()', /\bnew Date\(\)(?!\.toISOString)/],
         ['runtime value import from ./generated/', /\bimport\s+(?!type\b)[^;\n]*['"]\.\/generated\//],
       ];
-      for (const [label, regex] of bannedPatterns) {
-        expect(content, `Unexpected match for: ${label}`).not.toMatch(regex);
+      for (const skill of nonMigrationSkills) {
+        const content = readSkill(skill);
+        for (const [label, regex] of bannedPatterns) {
+          expect(content, `${skill}/SKILL.md matched: ${label}`).not.toMatch(regex);
+        }
       }
+    });
+
+    it('template-migrate contains no outdated unguarded optional guidance', () => {
+      expect(readSkill('template-migrate')).not.toMatch(/don't wrap optional|shouldn't be wrapped/i);
     });
   });
 
