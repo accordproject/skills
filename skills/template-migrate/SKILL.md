@@ -58,7 +58,7 @@ Category B only needs Steps 1, 2, 6, 7, and 8. Skip Steps 3, 4, and 5.
 | Main asset name | Custom (e.g. `HelloWorldClause`) | Always `TemplateModel` |
 | Main asset base | `Clause` or `Contract` | Always `Clause` |
 | `@template` decorator | Not used | Required on `TemplateModel` |
-| State definition | `state.json` file | `concept MyState identified { ... }` in model |
+| State definition | `state.json` file | `asset MyState extends State { ... }` in model |
 | Events | `emit Obligation{...}` in Ergo | `event MyEvent { ... }` in model, returned in `events: object[]` |
 | Model imports | Wildcard, remote URL, unversioned | Selective, remote URL, versioned |
 | Local model copies | Not present | Required in `model/` directory |
@@ -154,17 +154,21 @@ event LateDeliveryAndPenaltyEvent {
 }
 ```
 
-#### 2e. Add state `concept` (Category C — stateful templates only)
+#### 2e. Add state `asset` (Category C — stateful templates only)
 
-Replace `state.json` with a `concept ... identified` in the model:
+Replace `state.json` with an `asset` that extends the runtime's `State`, and add `State` to the runtime import:
 
 ```
-concept LateDeliveryAndPenaltyState identified {
+import org.accordproject.runtime@0.2.0.{Request,Response,State} from https://models.accordproject.org/accordproject/runtime@0.2.0.cto
+
+asset LateDeliveryAndPenaltyState extends State {
   o Integer count
   o Boolean lateDeliveryProcessed default=false
   o Double totalPenalties default=0.0
 }
 ```
+
+`template-engine` 4.2.1 and later rejects a state of any other type: `Invalid state: ... must be, or extend, the runtime state type`.
 
 #### 2f. Copy dependent model files locally
 
@@ -230,7 +234,7 @@ export default HelloWorldLogic;
 
 - Add state type as second type parameter: `TemplateLogic<ITemplateModel, IMyState>`
 - `trigger` takes a third parameter `state: IMyState`
-- Add `async init(data: ITemplateModel): Promise<InitResponse<IMyState>>` returning initial state
+- Add `async init(data: ITemplateModel): Promise<InitResponse<IMyState>>` returning the initial state, with its `$class` and `$identifier`
 - Trigger response must include `state` and `events` alongside `result`
 
 #### Ergo → TypeScript translation table
@@ -303,7 +307,7 @@ Delete from each template:
 - `logic/*.ergo` — all Ergo files
 - `test/*.feature` — Cucumber scenarios
 - `.cucumber.js` — test runner setup
-- `state.json` — state is now in the model `concept`
+- `state.json` — state is now an `asset` in the model
 
 ### Step 9 — Verify the migration
 
@@ -319,12 +323,19 @@ const draft = await processor.draft(data, 'markdown', {});
 const response = await processor.trigger(data, { input: "everyone" });
 ```
 
+For a stateful template (Category C), call `init` first and pass its state to `trigger`, after the request:
+
+```javascript
+const { state } = await processor.init(data);
+const response = await processor.trigger(data, request, state);
+```
+
 ### Per-template checklist
 
 - [ ] `package.json` — `runtime: typescript`, `cicero: ^0.25.0`, cucumber removed
 - [ ] `model/model.cto` — namespace `io.clause.<name>@<ver>`, imports versioned/selective
 - [ ] `model/model.cto` — main asset is `TemplateModel` with `@template`, extends `Clause`
-- [ ] `model/model.cto` — state `concept MyState identified { ... }` (Category C)
+- [ ] `model/model.cto` — state `asset MyState extends State { ... }` (Category C)
 - [ ] `model/model.cto` — `event MyEvent { ... }` (if applicable)
 - [ ] `model/` — local copies of all imported `.cto` files
 - [ ] `logic/generated/` — TypeScript interfaces from `concerto compile`
